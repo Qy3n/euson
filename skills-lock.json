@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "mrd": {
+      "source": "ai/skills",
+      "sourceType": "git",
+      "skillPath": "mrd/SKILL.md",
+      "computedHash": "e6944957ef87197b98e2ff0dedb7e67e7190d848eab5ffd17e67e839635b181a"
+    },
+    "prd": {
+      "source": "ai/skills",
+      "sourceType": "git",
+      "skillPath": "prd/SKILL.md",
+      "computedHash": "e126b48cac3ca70cc889a999d0f78d41abb0f868993fed14805ba45eac4b8f59"
+    },
+    "prd-dev": {
+      "source": "ai/skills",
+      "sourceType": "git",
+      "skillPath": "prd-dev/SKILL.md",
+      "computedHash": "c2988ae6ecbebaec5c5360e7f1e079987c52d6410c03ebbddf2ab14bd9e986b1"
+    },
+    "prd-product": {
+      "source": "ai/skills",
+      "sourceType": "git",
+      "skillPath": "prd-product/SKILL.md",
+      "computedHash": "9471057b0b842b731fbc994d75dc033a096bdccbf789077d0f622ac0779e492f"
+    },
+    "prd-ui": {
+      "source": "ai/skills",
+      "sourceType": "git",
+      "skillPath": "prd-ui/SKILL.md",
+      "computedHash": "b91b35ba0b9082d283bce35e992ce5f15fc7e988dca06eb5e1444ba95e546729"
+    }
+  }
+}

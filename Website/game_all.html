@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全部小游戏</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .section{margin-bottom:28px}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>全部小游戏（整合页）</h1>
+    <p class="small">顾宸恺恺。</p>
+
+    <div class="tabs">
+      <button id="tab1" class="link-btn">游戏1：点击计时</button>
+      <button id="tab2" class="link-btn">游戏2：猜数字</button>
+      <button id="tab3" class="link-btn">游戏3：24点</button>
+      <button id="tab4" class="link-btn">反应力测试</button>
+      <a href="index.html" class="link-btn" style="background:#6a737d">返回主站</a>
+    </div>
+
+    <!-- 游戏 1 -->
+    <div id="sec1" class="section">
+      <h2>小游戏 1：点击计时</h2>
+      <div class="card center">
+        <p>目标：在 <strong id="ct_timeTarget">10</strong> 秒内尽可能多点击按钮。</p>
+        <p>剩余时间： <span id="ct_timeLeft">10</span>s</p>
+        <p>得分： <span id="ct_score">0</span></p>
+      </div>
+      <div style="margin-top:10px">
+        <button id="ct_clickBtn" class="link-btn">点击我</button>
+        <button id="ct_startBtn" class="link-btn">开始</button>
+      </div>
+    </div>
+
+    <!-- 反应力测试 -->
+    <div id="sec4" class="section hidden">
+      <h2>反应力测试（类似 Human Benchmark）</h2>
+      <div class="card center">
+        <p>规则：按下“开始”后等待方块变绿，变绿后尽快点击方块以记录反应时间。</p>
+        <div id="rt_area" style="margin:16px auto;width:240px;height:120px;background:#e74c3c;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;cursor:pointer">点击开始</div>
+        <div style="margin-top:8px">
+          <button id="rt_start" class="link-btn">开始</button>
+          <button id="rt_reset" class="link-btn" style="background:#6a737d">重置记录</button>
+        </div>
+        <p style="margin-top:10px">当前反应： <span id="rt_current">-</span> ms</p>
+        <p>最佳成绩（本地保存，最多 5 条）：</p>
+        <ol id="rt_best" class="small"></ol>
+      </div>
+    </div>
+
+    <!-- 游戏 2 -->
+    <div id="sec2" class="section hidden">
+      <h2>小游戏 2：猜数字</h2>
+      <div class="card center">
+        <p>我选择了一个 1 到 50 的整数，你来猜，页面会提示“太大”或“太小”。</p>
+        <p class="small">尝试次数：<span id="gn_tries">0</span></p>
+        <p id="gn_hint" class="small"></p>
+      </div>
+      <div style="margin-top:10px">
+        <input id="gn_guessInput" type="number" min="1" max="50" placeholder="输入 1-50 的数字">
+        <div style="margin-top:8px">
+          <button id="gn_guessBtn" class="link-btn">提交猜测</button>
+          <button id="gn_newBtn" class="link-btn" style="background:#6a737d">重新开始</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏 3 -->
+    <div id="sec3" class="section hidden">
+      <h2>小游戏 3：24点</h2>
+      <div class="card center">
+        <p>规则：使用四个数字和 + - * / 及括号，算出 24。每个数字须使用一次。</p>
+      </div>
+      <div class="cards" id="tp_cards" style="margin-top:10px"></div>
+      <div style="margin-top:8px">
+        <button id="tp_newBtn" class="link-btn">生成新题</button>
+        <button id="tp_solveBtn" class="link-btn" style="background:#28a745">给出解法</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <p>输入你的表达式（例如：(3+3)*(4+0)）：</p>
+        <input id="tp_expr" type="text" placeholder="输入表达式并按检查">
+        <div style="margin-top:8px">
+          <button id="tp_checkBtn" class="link-btn">检查</button>
+        </div>
+        <p id="tp_result" class="small"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 标签切换逻辑
+    const tab1 = document.getElementById('tab1');
+    const tab2 = document.getElementById('tab2');
+    const tab3 = document.getElementById('tab3');
+    const tab4 = document.getElementById('tab4');
+    const sec1 = document.getElementById('sec1');
+    const sec2 = document.getElementById('sec2');
+    const sec3 = document.getElementById('sec3');
+    const sec4 = document.getElementById('sec4');
+    function show(n){ sec1.classList.add('hidden'); sec2.classList.add('hidden'); sec3.classList.add('hidden'); sec4.classList.add('hidden'); if(n===1) sec1.classList.remove('hidden'); if(n===2) sec2.classList.remove('hidden'); if(n===3) sec3.classList.remove('hidden'); if(n===4) sec4.classList.remove('hidden'); }
+    tab1.addEventListener('click', ()=>show(1));
+    tab2.addEventListener('click', ()=>show(2));
+    tab3.addEventListener('click', ()=>show(3));
+    tab4.addEventListener('click', ()=>show(4));
+
+    // --- 游戏1：点击计时（命名空间 ct_）
+    const ct_timeTarget = document.getElementById('ct_timeTarget');
+    const ct_timeLeft = document.getElementById('ct_timeLeft');
+    const ct_score = document.getElementById('ct_score');
+    const ct_clickBtn = document.getElementById('ct_clickBtn');
+    const ct_startBtn = document.getElementById('ct_startBtn');
+    let ct_timeLimit = 10, ct_time=ct_timeLimit, ct_scoreVal=0, ct_timer=null;
+    ct_timeTarget.textContent = ct_timeLimit;
+    function ct_reset(){ ct_time=ct_timeLimit; ct_scoreVal=0; ct_timeLeft.textContent=ct_time; ct_score.textContent=ct_scoreVal; clearInterval(ct_timer); }
+    ct_clickBtn.addEventListener('click', ()=>{ if(ct_time>0){ ct_scoreVal++; ct_score.textContent=ct_scoreVal; }});
+    ct_startBtn.addEventListener('click', ()=>{ ct_reset(); ct_timer = setInterval(()=>{ ct_time--; ct_timeLeft.textContent=ct_time; if(ct_time<=0){ clearInterval(ct_timer); alert('时间到！得分：'+ct_scoreVal); } },1000); });
+
+    // --- 游戏2：猜数字（命名空间 gn_）
+    const gn_guessInput = document.getElementById('gn_guessInput');
+    const gn_guessBtn = document.getElementById('gn_guessBtn');
+    const gn_newBtn = document.getElementById('gn_newBtn');
+    const gn_hint = document.getElementById('gn_hint');
+    const gn_tries = document.getElementById('gn_tries');
+    let gn_secret=0, gn_tryCount=0;
+    function gn_newGame(){ gn_secret = Math.floor(Math.random()*50)+1; gn_tryCount=0; gn_tries.textContent=gn_tryCount; gn_hint.textContent=''; gn_guessInput.value=''; }
+    gn_newBtn.addEventListener('click', gn_newGame);
+    gn_guessBtn.addEventListener('click', ()=>{ const v = Number(gn_guessInput.value); if(!v || v<1 || v>50){ alert('请输入 1 到 50 之间的整数'); return; } gn_tryCount++; gn_tries.textContent=gn_tryCount; if(v===gn_secret){ gn_hint.textContent='恭喜，你猜对了！用时 '+gn_tryCount+' 次。'; } else if(v>gn_secret){ gn_hint.textContent='太大了'; } else { gn_hint.textContent='太小了'; } });
+    gn_newGame();
+
+    // --- 游戏3：24点（命名空间 tp_）
+    const tp_cards = document.getElementById('tp_cards');
+    const tp_newBtn = document.getElementById('tp_newBtn');
+    const tp_solveBtn = document.getElementById('tp_solveBtn');
+    const tp_checkBtn = document.getElementById('tp_checkBtn');
+    const tp_expr = document.getElementById('tp_expr');
+    const tp_result = document.getElementById('tp_result');
+    let tp_nums = [];
+    function tp_rand(){ tp_nums=[]; for(let i=0;i<4;i++) tp_nums.push(Math.floor(Math.random()*13)+1); tp_render(); tp_result.textContent=''; tp_expr.value=''; }
+    function tp_render(){ tp_cards.innerHTML=''; tp_nums.forEach(n=>{ const d=document.createElement('div'); d.className='card-item'; d.textContent=n; tp_cards.appendChild(d); }); }
+    function tp_solve(arr){ const eps=1e-6; function helperExpr(numsVals, numsExpr){ if(numsVals.length===1){ if(Math.abs(numsVals[0]-24)<1e-6) return numsExpr[0]; else return null; } for(let i=0;i<numsVals.length;i++){ for(let j=0;j<numsVals.length;j++){ if(i===j) continue; const a=numsVals[i], b=numsVals[j]; const exprA=numsExpr[i], exprB=numsExpr[j]; const nextVals=[]; const nextExpr=[]; for(let k=0;k<numsVals.length;k++) if(k!==i && k!==j){ nextVals.push(numsVals[k]); nextExpr.push(numsExpr[k]); } const candidates=[['('+exprA+'+'+exprB+')',a+b],['('+exprA+'-'+exprB+')',a-b],['('+exprA+'*'+exprB+')',a*b]]; if(Math.abs(b)>1e-9) candidates.push(['('+exprA+'/'+exprB+')',a/b]); for(const [e,v] of candidates){ nextVals.push(v); nextExpr.push(e); const r=helperExpr(nextVals,nextExpr); if(r) return r; nextVals.pop(); nextExpr.pop(); } } } return null; } const vals=arr.slice(); const exprs=arr.map(x=>''+x); return helperExpr(vals,exprs); }
+    tp_newBtn.addEventListener('click', tp_rand);
+    tp_checkBtn.addEventListener('click', ()=>{ const s=tp_expr.value.trim(); if(!s){ tp_result.textContent='请输入表达式。'; return; } if(/[^0-9\s\+\-\*\/\(\)]/.test(s)){ tp_result.textContent='表达式含非法字符。'; return; } try{ const numsUsed=s.match(/\d+/g)||[]; const provided=tp_nums.slice().map(String).sort(); if(numsUsed.length!==4 || numsUsed.map(String).sort().join(',')!==provided.join(',')){ tp_result.textContent='请使用且仅使用显示的四个数字各一次。'; return; } const val=eval(s); if(Math.abs(val-24)<1e-6) tp_result.textContent='恭喜，正确！'; else tp_result.textContent='不等于 24，结果：'+val; }catch(e){ tp_result.textContent='表达式计算出错。'; } });
+    tp_solveBtn.addEventListener('click', ()=>{ const sol=tp_solve(tp_nums); if(sol) tp_result.textContent='找到解法： '+sol; else tp_result.textContent='未找到解法。'; });
+    tp_rand();
+
+    // 默认显示第1个
+    show(1);
+
+    // --- 反应力测试（命名空间 rt_）
+    const rt_area = document.getElementById('rt_area');
+    const rt_start = document.getElementById('rt_start');
+    const rt_reset = document.getElementById('rt_reset');
+    const rt_current = document.getElementById('rt_current');
+    const rt_best = document.getElementById('rt_best');
+
+    let rt_state = 'idle'; // idle, waiting, ready
+    let rt_timeout = null;
+    let rt_startTime = 0;
+    const RT_KEY = 'hb_reaction_times_v1';
+
+    function loadBest(){ const s = localStorage.getItem(RT_KEY); return s? JSON.parse(s): []; }
+    function saveBest(arr){ localStorage.setItem(RT_KEY, JSON.stringify(arr)); }
+    function renderBest(){ const arr = loadBest(); rt_best.innerHTML=''; arr.forEach(v=>{ const li = document.createElement('li'); li.textContent = v+' ms'; rt_best.appendChild(li); }); }
+
+    function setWaiting(){ rt_area.style.background='#e67e22'; rt_area.textContent='等待变绿...'; rt_state='waiting'; rt_current.textContent='-'; }
+    function setReady(){ rt_area.style.background='#2ecc71'; rt_area.textContent='现在点击！'; rt_state='ready'; rt_startTime = performance.now(); }
+    function setIdle(){ rt_area.style.background='#e74c3c'; rt_area.textContent='点击开始'; rt_state='idle'; }
+
+    rt_start.addEventListener('click', ()=>{
+      if(rt_state==='waiting') return; // 防重复
+      setWaiting();
+      const delay = 800 + Math.floor(Math.random()*2200); // 0.8s - 3s
+      clearTimeout(rt_timeout);
+      rt_timeout = setTimeout(()=>{ setReady(); }, delay);
+    });
+
+    rt_area.addEventListener('click', ()=>{
+      if(rt_state==='waiting'){
+        // too soon
+        clearTimeout(rt_timeout);
+        rt_area.style.background='#95a5a6'; rt_area.textContent='太早了！点击重试'; rt_state='idle';
+        rt_current.textContent='--';
+        return;
+      }
+      if(rt_state==='ready'){
+        const t = Math.round(performance.now() - rt_startTime);
+        rt_current.textContent = t;
+        // save to best
+        const arr = loadBest(); arr.push(t); arr.sort((a,b)=>a-b); if(arr.length>5) arr.length=5; saveBest(arr); renderBest();
+        // feedback
+        rt_area.style.background='#3498db'; rt_area.textContent = '用时 '+t+' ms'; rt_state='idle';
+        return;
+      }
+      // idle -> start as shortcut
+      rt_start.click();
+    });
+
+    rt_reset.addEventListener('click', ()=>{ localStorage.removeItem(RT_KEY); renderBest(); rt_current.textContent='-'; });
+
+    // initial render
+    renderBest();
+  </script>
+</body>
+</html>
